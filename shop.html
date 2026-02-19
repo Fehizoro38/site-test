@@ -1,0 +1,3419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ... (gardez tout votre CSS existant) ... */
+        * { font-family: 'Inter', sans-serif; }
+        
+        body {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .btn-primary {
+            background: #000000;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #333333;
+        }
+
+        .btn-outline {
+            border: 1px solid #000000;
+            color: #000000;
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: #ad039f;
+        }
+
+        .nav-item:not(.active) {
+            color: #1d252b;
+        }
+
+        .input-field {
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: #000000;
+            outline: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: #000000;
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .icon-sm { width: 16px; height: 16px; }
+        .icon-lg { width: 24px; height: 24px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+        /* Facebook-style chart animation */
+        .fb-chart-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 2s ease forwards;
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .fb-chart-area {
+            opacity: 0;
+            animation: fadeInArea 1s ease forwards 1.5s;
+        }
+
+        @keyframes fadeInArea {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .data-point {
+            opacity: 0;
+            animation: popIn 0.3s ease forwards;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            70% {
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Upload area */
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #000000;
+            background: #f5f5f5;
+        }
+
+        .upload-area.has-image {
+            border-style: solid;
+            border-color: #000000;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        /* Style des boutons dorés */
+        .btn-gold {
+            background: linear-gradient(145deg, #daba05, #b67600);
+            color: #000000;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(145deg, #FFE55C, #FFB347);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        .btn-gold::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-gold:hover::before {
+            left: 100%;
+        }
+
+        /* Bouton Add Product Rose */
+        .btn-pink {
+            background: linear-gradient(145deg, #ff69b4, #ff1493);
+            color: white;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 20, 147, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-pink:hover {
+            background: linear-gradient(145deg, #ff85c0, #ff1ca5);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 20, 147, 0.5);
+        }
+
+        .btn-pink::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-pink:hover::before {
+            left: 100%;
+        }
+
+        /* Bouton Pickup */
+        .btn-pickup {
+            background: linear-gradient(145deg, #4CAF50, #45a049);
+            color: white;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-pickup:hover {
+            background: linear-gradient(145deg, #66bb6a, #4caf50);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.5);
+        }
+
+        .btn-pickup-all {
+            background: #2196F3;
+            color: white;
+            font-weight: 600;
+            border: none;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-pickup-all:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(33, 150, 243, 0.5);
+        }
+
+        /* Products grid - Sans cartes */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 8px;
+        }
+
+        /* Conteneur d'image simple */
+        .product-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: transparent;
+            box-shadow: none;
+            border: none;
+        }
+
+        .product-image-container {
+            width: 100%;
+            height: 240px;
+            overflow: hidden;
+            border-radius: 16px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-image {
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        .product-item:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        /* Informations en overlay léger - invisible par défaut */
+        .product-info-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 16px 16px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+            color: white;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .product-item:hover .product-info-overlay {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Nom du produit */
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Prix */
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #FFD700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            display: inline-block;
+            margin-right: 12px;
+        }
+
+        /* Stock */
+        .product-stock {
+            font-size: 0.9rem;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Description (optionnelle) */
+        .product-description {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.9);
+            margin-top: 8px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Badge catégorie - visible en permanence */
+        .product-category-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+            z-index: 2;
+        }
+
+        /* Boutons d'action - apparaissent au survol */
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease 0.1s;
+        }
+
+        .product-item:hover .product-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-edit-simple {
+            flex: 1;
+            background: rgba(255,255,255,0.9);
+            color: #000;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-edit-simple:hover {
+            background: white;
+            transform: scale(1.02);
+        }
+
+        .btn-delete-simple {
+            flex: 1;
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-delete-simple:hover {
+            background: rgb(220, 38, 38);
+            transform: scale(1.02);
+        }
+
+        /* Styles pour l'indicateur de robustesse du mot de passe */
+        .password-strength-container {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            flex: 1;
+            background: #e0e0e0;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* Animation pour les messages du chat */
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #chat-messages > div {
+            animation: messageSlide 0.3s ease forwards;
+        }
+
+        /* Style pour les messages utilisateur */
+        #chat-messages .justify-end .bg-black {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+
+        /* Amélioration du scroll dans le chat */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        /* Animation d'apparition */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-item {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Styles pour les commandes */
+        .order-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .order-header {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-id {
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #ced4da;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #e9ecef;
+        }
+
+        .order-content {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .order-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .order-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .order-details {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #212529;
+            margin-top: 2px;
+        }
+
+        .order-footer {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .price-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .price-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .price-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .price-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .price-value.earnings {
+            color: #28a745;
+        }
+
+        .price-value.payment {
+            color: #007bff;
+        }
+
+        /* Style pour la popup de promotion */
+        .promo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(241, 36, 156, 0.137);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .promo-modal.active {
+            display: flex;
+        }
+
+        .promo-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.5s ease;
+        }
+
+        .promo-header {
+            background: linear-gradient(145deg, #e644d0, #1a1a1a);
+            color: white;
+            padding: 20px;
+            border-radius: 24px 24px 0 0;
+            text-align: center;
+        }
+
+        .promo-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .promo-header p {
+            color: #FFD700;
+            font-size: 1rem;
+        }
+
+        .promo-body {
+            padding: 25px;
+        }
+
+        .promo-section {
+            margin-bottom: 25px;
+        }
+
+        .promo-section h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #000;
+            border-left: 4px solid #ff1493;
+            padding-left: 10px;
+        }
+
+        .bonus-table {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 15px;
+        }
+
+        .bonus-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+
+        .bonus-row:last-child {
+            border-bottom: none;
+        }
+
+        .bonus-recharge {
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .bonus-voucher {
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #856404;
+            margin-bottom: 20px;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-wa {
+            flex: 1;
+            background: #25D366;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-wa:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        .btn-telegram {
+            flex: 1;
+            background: #0088cc;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-telegram:hover {
+            background: #006699;
+            transform: translateY(-2px);
+        }
+
+        .btn-confirm {
+            width: 100%;
+            background: linear-gradient(145deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 20, 147, 0.4);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Style pour la page distribution center */
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 8px;
+        }
+
+        .distribution-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .distribution-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .distribution-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .distribution-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .distribution-card:hover .distribution-image img {
+            transform: scale(1.1);
+        }
+
+        .distribution-info {
+            padding: 16px;
+        }
+
+        .distribution-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .distribution-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .distribution-status {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #28a745;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Styles supplémentaires pour la distribution */
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stats-card.bg-green-50 {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+
+        .stats-card.bg-blue-50 {
+            background: #eff6ff;
+            border-left-color: #3b82f6;
+        }
+
+        .stats-card.bg-purple-50 {
+            background: #faf5ff;
+            border-left-color: #a855f7;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-success { background: #10b981; color: white; }
+        .badge-warning { background: #f59e0b; color: white; }
+        .badge-info { background: #3b82f6; color: white; }
+        .badge-primary { background: #8b5cf6; color: white; }
+        .badge-gold { background: #f59e0b; color: white; }
+
+        /* Style pour le bouton de changement de photo */
+        .group:hover .group-hover\:opacity-100 {
+            opacity: 1 !important;
+        }
+
+        .overflow-hidden {
+            overflow: hidden;
+        }
+
+        /* Style pour la zone d'upload */
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: #f0f9ff;
+        }
+
+        .upload-area.border-green-500 {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Top Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-black text-white z-50 h-14">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="Capture_d_écran_2025-12-29_11-22-25_2_-removebg-preview.png" 
+                     alt="Logo" 
+                     class="h-8 w-auto"
+                     onerror="this.outerHTML='<div class=\'w-8 h-8 bg-white rounded flex items-center justify-center\'><span class=\'text-black font-bold text-sm\'>MP</span></div>'">
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="showPage('support')" class="p-2 hover:bg-white/10 rounded-lg" title="Help">
+                    <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>
+                    </svg>
+                </button>
+                <button onclick="showPage('home')" class="p-2 hover:bg-white/10 rounded-lg" title="Store">
+                    <i class="fas fa-store text-white text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Promo Modal -->
+    <div id="promo-modal" class="promo-modal active">
+        <div class="promo-content">
+            <div class="promo-header">
+                <h2>Merchant Recharge Promotion</h2>
+                <p>🎁 Get Bonus Vouchers 🎁</p>
+            </div>
+            <div class="promo-body">
+                <p class="text-gray-600 mb-4">To help merchants reduce operating costs and increase profit margins, the platform is now launching a recharge bonus voucher activity. The higher the recharge amount, the more bonuses you get. Vouchers can be directly used for store-related operating expenses.</p>
+                
+                <div class="promo-section">
+                    <h3>Recharge Bonus Details</h3>
+                    <div class="bonus-table">
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$1,000</span></span> <span class="bonus-voucher">Get $168 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$5,000</span></span> <span class="bonus-voucher">Get $818 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$10,000</span></span> <span class="bonus-voucher">Get $1,688 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$20,000</span></span> <span class="bonus-voucher">Get $3,188 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$30,000</span></span> <span class="bonus-voucher">Get $5,088 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$50,000</span></span> <span class="bonus-voucher">Get $8,181 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$100,000</span></span> <span class="bonus-voucher">Get $16,888 Bonus Voucher</span></div>
+                        <div class="bonus-row"><span>Recharge <span class="bonus-recharge">$300,000</span></span> <span class="bonus-voucher">Get $50,888 Bonus Voucher</span></div>
+                    </div>
+                </div>
+
+                <div class="promo-section">
+                    <h3>Activity Instructions</h3>
+                    <div class="instructions">
+                        Bonus vouchers are only used to deduct platform-specified operating expenses. Specific usage rules are subject to platform instructions. Merchants participating in the recharge please contact online customer service or WhatsApp customer service to apply for bonus vouchers. Quotas are unlimited.
+                    </div>
+                </div>
+
+                <div class="contact-buttons">
+                    <a href="https://wa.me/1234567890" target="_blank" class="btn-wa">
+                        <i class="fab fa-whatsapp mr-2"></i>WhatsApp
+                    </a>
+                    <a href="https://t.me/username" target="_blank" class="btn-telegram">
+                        <i class="fab fa-telegram mr-2"></i>Telegram
+                    </a>
+                </div>
+
+                <button onclick="closePromoModal()" class="btn-confirm">
+                    Confirm <i class="fas fa-check-circle ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-14 pb-20 min-h-screen">
+        
+        <!-- HOME PAGE -->
+        <section id="page-home" class="page active">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="card rounded-xl p-5 fade-in delay-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-500">Today's Orders Sold</span>
+                            <svg class="icon text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>
+                            </svg>
+                        </div>
+                        <p class="text-3xl font-bold" id="stat-orders">0</p>
+                    </div>
+                    <div class="card rounded-xl p-5 fade-in delay-2">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-500">Today's Total Sales</span>
+                            <svg class="icon text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                        <p class="text-3xl font-bold">$<span id="stat-sales">0.00</span></p>
+                    </div>
+                    <div class="card rounded-xl p-5 fade-in delay-3">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-500">Today's Profit Forecast</span>
+                            <svg class="icon text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                            </svg>
+                        </div>
+                        <p class="text-3xl font-bold">$<span id="stat-profit">0.00</span></p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                    <button onclick="showPage('settings')" class="card rounded-xl p-4 flex flex-col items-center gap-2">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span class="text-sm">Settings</span>
+                    </button>
+                    <button onclick="showPage('refunds')" class="card rounded-xl p-4 flex flex-col items-center gap-2">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        </svg>
+                        <span class="text-sm">Refunds Orders</span>
+                    </button>
+                    <button onclick="showPage('vip')" class="card rounded-xl p-4 flex flex-col items-center gap-2">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                        </svg>
+                        <span class="text-sm">Shop Express Lane</span>
+                    </button>
+                    <button onclick="showPage('products')" class="card rounded-xl p-4 flex flex-col items-center gap-2">
+                        <svg class="icon-lg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                        </svg>
+                        <span class="text-sm">Products</span>
+                    </button>
+                </div>
+
+                <!-- Distribution Center -->
+                <div class="card rounded-xl p-5 mb-6 cursor-pointer" onclick="showPage('distribution')">
+                    <h3 class="font-semibold mb-4 flex items-center justify-between">
+                        Distribution Center
+                        <span class="text-sm text-blue-600">View all →</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-500">Pending</p>
+                            <p class="text-xl font-bold mt-1" id="pending-count">0</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-500">In Transit</p>
+                            <p class="text-xl font-bold mt-1" id="transit-count">0</p>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded-lg">
+                            <p class="text-sm text-gray-500">Delivered</p>
+                            <p class="text-xl font-bold mt-1" id="delivered-count">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Facebook-style Sales Chart -->
+                <div class="card rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold">Sales Overview</h3>
+                        <select id="chart-period" class="text-sm border rounded-lg px-3 py-1" onchange="updateChart()">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="relative h-56">
+                        <!-- Y-axis labels -->
+                        <div class="absolute left-0 top-0 bottom-8 w-10 flex flex-col justify-between text-xs text-gray-400">
+                            <span>$500</span>
+                            <span>$375</span>
+                            <span>$250</span>
+                            <span>$125</span>
+                            <span>$0</span>
+                        </div>
+                        <!-- Chart area -->
+                        <div class="ml-12 h-48 relative">
+                            <svg viewBox="0 0 400 150" preserveAspectRatio="none" class="w-full h-full">
+                                <!-- Grid lines -->
+                                <g stroke="#f0f0f0" stroke-width="1">
+                                    <line x1="0" y1="0" x2="400" y2="0"/>
+                                    <line x1="0" y1="37.5" x2="400" y2="37.5"/>
+                                    <line x1="0" y1="75" x2="400" y2="75"/>
+                                    <line x1="0" y1="112.5" x2="400" y2="112.5"/>
+                                    <line x1="0" y1="150" x2="400" y2="150"/>
+                                </g>
+                                <!-- Area fill -->
+                                <path class="fb-chart-area"
+                                    d="M0,120 C20,115 40,100 57,90 C80,75 100,85 114,70 C133,50 152,60 171,45 C190,30 209,50 228,55 C247,60 266,40 285,35 C304,30 323,45 342,40 C361,35 380,50 400,45 L400,150 L0,150 Z"
+                                    fill="url(#gradient)" opacity="0.3"/>
+                                <!-- Main line -->
+                                <path class="fb-chart-line"
+                                    d="M0,120 C20,115 40,100 57,90 C80,75 100,85 114,70 C133,50 152,60 171,45 C190,30 209,50 228,55 C247,60 266,40 285,35 C304,30 323,45 342,40 C361,35 380,50 400,45"
+                                    fill="none" 
+                                    stroke="#1877F2" 
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"/>
+                                <!-- Gradient definition -->
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#1877F2;stop-opacity:0.4"/>
+                                        <stop offset="100%" style="stop-color:#1877F2;stop-opacity:0"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Data points -->
+                                <g fill="#1877F2">
+                                    <circle class="data-point" style="animation-delay:0.3s" cx="0" cy="120" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.4s" cx="57" cy="90" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.5s" cx="114" cy="70" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.6s" cx="171" cy="45" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.7s" cx="228" cy="55" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.8s" cx="285" cy="35" r="4"/>
+                                    <circle class="data-point" style="animation-delay:0.9s" cx="342" cy="40" r="4"/>
+                                    <circle class="data-point" style="animation-delay:1.0s" cx="400" cy="45" r="4"/>
+                                </g>
+                            </svg>
+                            <!-- Tooltip -->
+                            <div id="chart-tooltip" class="hidden absolute bg-gray-800 text-white text-xs px-2 py-1 rounded pointer-events-none">
+                                $150
+                            </div>
+                        </div>
+                        <!-- X-axis labels -->
+                        <div class="ml-12 flex justify-between text-xs text-gray-400 mt-2">
+                            <span>Mon</span>
+                            <span>Tue</span>
+                            <span>Wed</span>
+                            <span>Thu</span>
+                            <span>Fri</span>
+                            <span>Sat</span>
+                            <span>Sun</span>
+                        </div>
+                    </div>
+                    <!-- Stats summary -->
+                    <div class="flex items-center gap-6 mt-4 pt-4 border-t">
+                        <div>
+                            <p class="text-2xl font-bold" id="chart-total">$1,250</p>
+                            <p class="text-sm text-gray-500">Total Sales</p>
+                        </div>
+                        <div>
+                            <p class="text-lg font-semibold text-green-600">+12.5%</p>
+                            <p class="text-sm text-gray-500">vs last week</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTS PAGE -->
+        <section id="page-products" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold">Products</h1>
+                    <div class="flex gap-3">
+                        <button onclick="showPage('distribution')" class="btn-outline px-5 py-2.5 rounded-lg flex items-center gap-2">
+                            <i class="fas fa-warehouse"></i>
+                            <span>Distribution Center</span>
+                        </button>
+                        <button onclick="openModal('product-modal')" class="btn-pink px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-lg hover:shadow-xl transition-all">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="products-grid" class="products-grid">
+                    <!-- Products will be rendered here -->
+                </div>
+
+                <div id="no-products" class="text-center py-16 hidden">
+                    <i class="fas fa-box-open text-5xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500">No products yet</p>
+                    <button onclick="openModal('product-modal')" class="btn-pink px-6 py-2.5 rounded-lg mt-4 shadow-md">
+                        <i class="fas fa-plus-circle mr-2"></i>Add your first product
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DISTRIBUTION CENTER PAGE -->
+        <section id="page-distribution" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold">Distribution Center</h1>
+                    <button onclick="showPage('products')" class="btn-outline px-5 py-2.5 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Products</span>
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="stats-card bg-green-50">
+                        <p class="text-sm text-gray-600">Ready to Distribute</p>
+                        <p class="text-3xl font-bold" id="ready-count">0</p>
+                    </div>
+                    <div class="stats-card bg-blue-50">
+                        <p class="text-sm text-gray-600">In Distribution</p>
+                        <p class="text-3xl font-bold" id="in-distribution-count">0</p>
+                    </div>
+                    <div class="stats-card bg-purple-50">
+                        <p class="text-sm text-gray-600">Distributed</p>
+                        <p class="text-3xl font-bold" id="distributed-count">0</p>
+                    </div>
+                </div>
+
+                <!-- Distribution Items Container -->
+                <div id="distribution-container" class="space-y-4">
+                    <!-- Distribution items will be rendered here -->
+                </div>
+
+                <div id="no-distribution" class="text-center py-16 hidden">
+                    <i class="fas fa-warehouse text-5xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500">No products ready for distribution</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUPPORT PAGE -->
+        <section id="page-support" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Support Center</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <a href="https://wa.me/1234567890" target="_blank" class="card rounded-xl p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                            <svg class="icon text-white" style="width:24px;height:24px" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-semibold">WhatsApp</p>
+                            <p class="text-sm text-gray-500">Chat with us</p>
+                        </div>
+                    </a>
+                    <a href="https://t.me/username" target="_blank" class="card rounded-xl p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                            <svg class="icon text-white" style="width:24px;height:24px" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Telegram</p>
+                            <p class="text-sm text-gray-500">Contact us</p>
+                        </div>
+                    </a>
+                    <!-- Live Chat Button -->
+                    <button onclick="openModal('chat-modal')" class="card rounded-xl p-5 flex items-center gap-4 text-left hover:shadow-xl transition-all duration-300 group relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-blue-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center shadow-lg relative z-10">
+                            <i class="fas fa-robot text-white text-xl group-hover:animate-bounce"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <p class="font-semibold text-lg flex items-center gap-2">
+                                Live Chat
+                                <span class="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">AI Powered</span>
+                            </p>
+                            <p class="text-sm text-gray-500">Chat with AI assistant</p>
+                        </div>
+                        <div class="ml-auto opacity-0 group-hover:opacity-100 transition-opacity relative z-10">
+                        </div>
+                    </button>
+                </div>
+
+                <!-- FAQ -->
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">FAQ</h3>
+                    <div class="space-y-3">
+                        <details class="border-b pb-3">
+                            <summary class="cursor-pointer font-medium">How do I add a product?</summary>
+                            <p class="text-gray-500 mt-2 text-sm">Go to Products page and click "Add Product" button.</p>
+                        </details>
+                        <details class="border-b pb-3">
+                            <summary class="cursor-pointer font-medium">How do I withdraw my earnings?</summary>
+                            <p class="text-gray-500 mt-2 text-sm">Go to your Profile and click "Withdraw" button.</p>
+                        </details>
+                        <details class="border-b pb-3">
+                            <summary class="cursor-pointer font-medium">What payment methods are accepted?</summary>
+                            <p class="text-gray-500 mt-2 text-sm">We accept crypto: USDT, BTC, BNB, and ETH.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ORDERS PAGE -->
+        <section id="page-orders" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold">Orders</h1>
+                    <button onclick="pickupAllOrders()" class="btn-pickup-all px-5 py-2.5 rounded-lg flex items-center gap-2" id="pickup-all-btn">
+                        <i class="fas fa-truck"></i>
+                        <span>Pickup All</span>
+                    </button>
+                </div>
+                
+                <div id="orders-container" class="space-y-4">
+                    <!-- Orders will be rendered here -->
+                </div>
+
+                <div id="no-orders" class="text-center py-12 hidden">
+                    <i class="fas fa-shopping-cart text-5xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500">No orders yet</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE PAGE -->
+        <section id="page-profile" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Profile</h1>
+                
+                <!-- User Info avec changement de photo -->
+                <div class="card rounded-xl p-5 mb-6 relative">
+                    <button onclick="openEditProfileModal()" class="absolute top-5 right-5 p-2 hover:bg-gray-100 rounded-full z-10">
+                        <i class="fas fa-pen text-gray-600"></i>
+                    </button>
+                    
+                    <div class="flex items-center gap-4 mb-5">
+                        <!-- Avatar avec bouton caméra -->
+                        <div class="relative group">
+                            <div class="w-20 h-20 bg-gradient-to-br from-gray-800 to-black rounded-full flex items-center justify-center text-white text-3xl font-bold overflow-hidden shadow-lg" id="profile-avatar-container">
+                                <span id="user-avatar">U</span>
+                            </div>
+                            <!-- Bouton caméra qui apparaît au survol -->
+                            <button onclick="openProfilePictureModal()" class="absolute -bottom-1 -right-1 bg-blue-500 text-white rounded-full p-2 shadow-lg hover:bg-blue-600 transition-all transform hover:scale-110 opacity-0 group-hover:opacity-100">
+                                <i class="fas fa-camera text-sm"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-semibold" id="user-name">User</h2>
+                            <p class="text-gray-500" id="user-email">email@example.com</p>
+                            <p class="text-xs text-gray-400 mt-1">Hover over avatar to change photo</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="font-semibold mb-3">Personal Information</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="text-gray-500">Full Name</p>
+                            <p class="font-medium" id="profile-name">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Email</p>
+                            <p class="font-medium" id="profile-email">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Phone</p>
+                            <p class="font-medium" id="profile-phone">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Store Name</p>
+                            <p class="font-medium" id="profile-store">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Store Address</p>
+                            <p class="font-medium" id="profile-address">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Country</p>
+                            <p class="font-medium" id="profile-country">-</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500">Member Since</p>
+                            <p class="font-medium" id="profile-date">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu -->
+                <div class="card rounded-xl divide-y">
+                    <button onclick="showPage('settings')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                        <div class="flex items-center gap-3">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                            <span>Language</span>
+                        </div>
+                        <span class="text-gray-400 text-sm">English</span>
+                    </button>
+                    <button onclick="showPage('refunds')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                        <div class="flex items-center gap-3">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                            </svg>
+                            <span>Apply for Refund</span>
+                        </div>
+                        <svg class="icon-sm text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                    <button onclick="showPage('financial')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                        <div class="flex items-center gap-3">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                            <span>Financial Records</span>
+                        </div>
+                        <svg class="icon-sm text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                    <button onclick="showPage('alliance')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50">
+                        <div class="flex items-center gap-3">
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                            <span>Entrepreneur Alliance</span>
+                        </div>
+                        <svg class="icon-sm text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Payment Methods with Crypto Icons -->
+                <div class="card rounded-xl p-5 mt-6">
+                    <h3 class="font-semibold mb-4">Payment Methods</h3>
+                    <div class="grid grid-cols-3 gap-3 mb-4">
+                        <!-- USDT -->
+                        <div class="p-3 bg-gray-50 rounded-lg text-center">
+                            <svg class="w-8 h-8 mx-auto mb-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#26A17B"/>
+                                <path d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.935-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117" fill="white"/>
+                            </svg>
+                            <p class="text-xs text-gray-500">USDT</p>
+                            <p class="font-medium text-sm">TRC20</p>
+                        </div>
+                        <!-- BTC -->
+                        <div class="p-3 bg-gray-50 rounded-lg text-center">
+                            <svg class="w-8 h-8 mx-auto mb-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+                                <path d="M22.5 14.094c.313-2.094-1.281-3.219-3.469-3.969l.688-2.813-1.688-.438-.656 2.75c-.438-.125-.906-.219-1.344-.344l.688-2.75-1.688-.438-.688 2.813c-.375-.094-.719-.188-1.063-.281v-.031l-2.344-.594-.438 1.813s1.281.281 1.25.313c.688.156.813.594.781.938l-.781 3.188c.031 0 .094.031.156.031l-.156-.031-1.094 4.406c-.094.219-.281.531-.719.406 0 .031-1.25-.313-1.25-.313l-.844 1.969 2.188.563c.406.094.813.219 1.188.313l-.688 2.844 1.688.438.688-2.844c.438.125.875.219 1.313.344l-.688 2.813 1.688.438.688-2.844c2.844.531 4.969.313 5.844-2.25.719-2.063-.031-3.25-1.531-4.031 1.094-.25 1.906-.969 2.125-2.438zm-3.813 5.344c-.5 2.063-3.969.938-5.094.656l.906-3.656c1.125.281 4.719.844 4.188 3zm.531-5.375c-.469 1.875-3.313.938-4.25.688l.813-3.313c.938.25 3.906.688 3.438 2.625z" fill="white"/>
+                            </svg>
+                            <p class="text-xs text-gray-500">BTC</p>
+                            <p class="font-medium text-sm">Bitcoin</p>
+                        </div>
+                        <!-- BNB -->
+                        <div class="p-3 bg-gray-50 rounded-lg text-center">
+                            <svg class="w-8 h-8 mx-auto mb-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#F3BA2F"/>
+                                <path d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.002-.002 2.262-2.258zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16z" fill="#fff"/>
+                                <path d="M16 13.644L18.356 16 16 18.356 13.644 16 16 13.644z" fill="#fff"/>
+                            </svg>
+                            <p class="text-xs text-gray-500">BNB</p>
+                            <p class="font-medium text-sm">BEP20</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="showPage('deposit')" class="flex-1 btn-primary py-3 rounded-lg font-medium">
+                            Deposit
+                        </button>
+                        <button onclick="showPage('support')" class="flex-1 btn-outline py-3 rounded-lg font-medium">
+                            Withdraw
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="logout()" class="w-full mt-6 py-3 text-red-500 font-medium hover:bg-red-50 rounded-lg">
+                    Logout
+                </button>
+            </div>
+        </section>
+
+        <!-- VIP PAGE -->
+        <section id="page-vip" class="page">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-2">Shop Express Lane</h1>
+                <p class="text-gray-500 mb-6">VIP delivery options</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- VIP 1 - Premium -->
+                    <div class="card rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="icon text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">VIP 1</p>
+                                <p class="text-sm text-gray-500">Premium</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">Put the whole store in, grabbing traffic is earning!</p>
+                        <p class="text-2xl font-bold mb-3">$5,000</p>
+                        <button onclick="buyVIP(5000, 'VIP 1')" class="w-full btn-gold py-2 rounded-lg">Buy Now</button>
+                    </div>
+
+                    <!-- VIP 2 - Business -->
+                    <div class="card rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="icon text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">VIP 2</p>
+                                <p class="text-sm text-gray-500">Business</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">Enhanced visibility and priority support.</p>
+                        <p class="text-2xl font-bold mb-3">$3,000</p>
+                        <button onclick="buyVIP(3000, 'VIP 2')" class="w-full btn-gold py-2 rounded-lg">Buy Now</button>
+                    </div>
+
+                    <!-- VIP 3 - Standard -->
+                    <div class="card rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
+                                <svg class="icon text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">VIP 3</p>
+                                <p class="text-sm text-gray-500">Standard</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">Priority listing and basic analytics.</p>
+                        <p class="text-2xl font-bold mb-3">$1,000</p>
+                        <button onclick="buyVIP(1000, 'VIP 3')" class="w-full btn-gold py-2 rounded-lg">Buy Now</button>
+                    </div>
+
+                    <!-- VIP 4 - Basic -->
+                    <div class="card rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-lg flex items-center justify-center">
+                                <svg class="icon text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">VIP 4</p>
+                                <p class="text-sm text-gray-500">Basic</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">Entry level VIP benefits.</p>
+                        <p class="text-2xl font-bold mb-3">$200</p>
+                        <button onclick="buyVIP(200, 'VIP 4')" class="w-full btn-gold py-2 rounded-lg">Buy Now</button>
+                    </div>
+
+                    <!-- VIP 5 - Starter -->
+                    <div class="card rounded-xl p-5">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-lg flex items-center justify-center">
+                                <svg class="icon text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">VIP 5</p>
+                                <p class="text-sm text-gray-500">Starter</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-3 text-sm">Basic express lane access.</p>
+                        <p class="text-2xl font-bold mb-3">$100</p>
+                        <button onclick="buyVIP(100, 'VIP 5')" class="w-full btn-gold py-2 rounded-lg">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS PAGE -->
+        <section id="page-settings" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Shop Settings</h1>
+                
+                <div class="card rounded-xl p-5 mb-4">
+                    <h3 class="font-semibold mb-4">Store Information</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">Store Name</label>
+                            <input type="text" id="store-name" class="input-field w-full px-3 py-2 rounded-lg" placeholder="Your Store Name">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">Store Description</label>
+                            <textarea id="store-desc" class="input-field w-full px-3 py-2 rounded-lg h-20" placeholder="Describe your store"></textarea>
+                        </div>
+                        <button onclick="saveSettings()" class="btn-primary px-4 py-2 rounded-lg">Save Changes</button>
+                    </div>
+                </div>
+
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Crypto Addresses</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">USDT (TRC20)</label>
+                            <input type="text" id="usdt-addr" class="input-field w-full px-3 py-2 rounded-lg" placeholder="USDT address">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">BTC</label>
+                            <input type="text" id="btc-addr" class="input-field w-full px-3 py-2 rounded-lg" placeholder="BTC address">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">ETH</label>
+                            <input type="text" id="eth-addr" class="input-field w-full px-3 py-2 rounded-lg" placeholder="ETH address">
+                        </div>
+                        <button onclick="saveAddresses()" class="btn-primary px-4 py-2 rounded-lg">Save Addresses</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REFUNDS PAGE -->
+        <section id="page-refunds" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Refund Orders</h1>
+                
+                <div class="card rounded-xl p-5 mb-4">
+                    <h3 class="font-semibold mb-4">Apply for Refund</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">Order ID</label>
+                            <input type="text" id="refund-id" class="input-field w-full px-3 py-2 rounded-lg" placeholder="Enter Order ID">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-500 mb-1">Reason</label>
+                            <textarea id="refund-reason" class="input-field w-full px-3 py-2 rounded-lg h-20" placeholder="Explain the reason"></textarea>
+                        </div>
+                        <button onclick="submitRefund()" class="btn-primary px-4 py-2 rounded-lg">Submit Request</button>
+                    </div>
+                </div>
+
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Refund History</h3>
+                    <div id="refund-list" class="text-center py-8 text-gray-500">
+                        No refund requests yet
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINANCIAL PAGE -->
+        <section id="page-financial" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Financial Records</h1>
+                
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="card rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Balance</p>
+                        <p class="text-2xl font-bold mt-1">$<span id="fin-balance">0.00</span></p>
+                    </div>
+                    <div class="card rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Deposits</p>
+                        <p class="text-2xl font-bold mt-1 text-green-600">$<span id="fin-deposits">0.00</span></p>
+                    </div>
+                    <div class="card rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Withdrawals</p>
+                        <p class="text-2xl font-bold mt-1 text-red-600">$<span id="fin-withdrawals">0.00</span></p>
+                    </div>
+                </div>
+
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Transaction History</h3>
+                    <div id="transaction-list" class="text-center py-8 text-gray-500">
+                        No transactions yet
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ALLIANCE PAGE -->
+        <section id="page-alliance" class="page">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Entrepreneur Alliance</h1>
+                
+                <div class="card rounded-xl p-5 mb-4">
+                    <h3 class="font-semibold mb-2">Join Our Network</h3>
+                    <p class="text-gray-500 mb-4 text-sm">Connect with other entrepreneurs and grow your business.</p>
+                    <button class="btn-primary px-4 py-2 rounded-lg">Apply Now</button>
+                </div>
+
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Benefits</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-2">
+                            <svg class="icon-sm text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Exclusive networking events
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="icon-sm text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Priority support
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="icon-sm text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Special discounts on fees
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <svg class="icon-sm text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Early access to new features
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPOSIT PAGE -->
+        <section id="page-deposit" class="page">
+            <div class="max-w-md mx-auto px-4 py-6">
+                <h1 class="text-2xl font-bold mb-6">Deposit Funds</h1>
+                
+                <div class="card rounded-xl p-5 mb-4">
+                    <label class="block text-sm text-gray-500 mb-1">Amount (USD)</label>
+                    <input type="number" id="deposit-amount" class="input-field w-full px-3 py-3 rounded-lg text-xl" placeholder="0.00" min="1">
+                </div>
+
+                <div class="card rounded-xl p-5">
+                    <h3 class="font-semibold mb-4">Payment Method</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                            <input type="radio" name="pay-method" value="btc" class="mr-3" checked>
+                            <svg class="w-6 h-6 mr-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+                                <path d="M22.5 14.094c.313-2.094-1.281-3.219-3.469-3.969l.688-2.813-1.688-.438-.656 2.75c-.438-.125-.906-.219-1.344-.344l.688-2.75-1.688-.438-.688 2.813c-.375-.094-.719-.188-1.063-.281v-.031l-2.344-.594-.438 1.813s1.281.281 1.25.313c.688.156.813.594.781.938l-.781 3.188c.031 0 .094.031.156.031l-.156-.031-1.094 4.406c-.094.219-.281.531-.719.406 0 .031-1.25-.313-1.25-.313l-.844 1.969 2.188.563c.406.094.813.219 1.188.313l-.688 2.844 1.688.438.688-2.844c.438.125.875.219 1.313.344l-.688 2.813 1.688.438.688-2.844c2.844.531 4.969.313 5.844-2.25.719-2.063-.031-3.25-1.531-4.031 1.094-.25 1.906-.969 2.125-2.438zm-3.813 5.344c-.5 2.063-3.969.938-5.094.656l.906-3.656c1.125.281 4.719.844 4.188 3zm.531-5.375c-.469 1.875-3.313.938-4.25.688l.813-3.313c.938.25 3.906.688 3.438 2.625z" fill="white"/>
+                            </svg>
+                            <span class="font-medium">Bitcoin (BTC)</span>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                            <input type="radio" name="pay-method" value="usdt" class="mr-3">
+                            <svg class="w-6 h-6 mr-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#26A17B"/>
+                                <path d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.935-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117" fill="white"/>
+                            </svg>
+                            <span class="font-medium">USDT (TRC20)</span>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                            <input type="radio" name="pay-method" value="eth" class="mr-3">
+                            <svg class="w-6 h-6 mr-2" viewBox="0 0 32 32" fill="none">
+                                <circle cx="16" cy="16" r="16" fill="#627EEA"/>
+                                <path d="M16.498 4v8.87l7.497 3.35-7.497-12.22zM16.498 4L9 16.22l7.498-3.35V4zM16.498 21.968v6.027L24 17.616l-7.502 4.352zM16.498 27.995v-6.028L9 17.616l7.498 10.38zM16.498 20.573l7.497-4.353-7.497-3.348v7.701zM9 16.22l7.498 4.353v-7.701L9 16.22z" fill="white"/>
+                            </svg>
+                            <span class="font-medium">Ethereum (ETH)</span>
+                        </label>
+                    </div>
+                    <button onclick="processDeposit()" class="w-full btn-primary py-3 rounded-lg font-medium mt-4">
+                        Proceed to Payment
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t z-50">
+        <div class="max-w-lg mx-auto px-2">
+            <div class="flex items-center justify-around py-2">
+                <button onclick="showPage('home')" class="nav-item flex flex-col items-center py-1 px-2 active" data-page="home">
+                    <i class="fas fa-desktop text-xl"></i>
+                    <span class="text-xs mt-1">Dashboard</span>
+                </button>
+
+                <button onclick="showPage('products')" class="nav-item flex flex-col items-center py-1 px-2" data-page="products">
+                    <i class="fas fa-box text-xl"></i>
+                    <span class="text-xs mt-1">Products</span>
+                </button>
+
+                <button onclick="showPage('orders')" class="nav-item flex flex-col items-center py-1 px-2" data-page="orders">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span class="text-xs mt-1">Orders</span>
+                </button>
+
+                <button onclick="showPage('profile')" class="nav-item flex flex-col items-center py-1 px-2" data-page="profile">
+                    <i class="fas fa-user text-xl"></i>
+                    <span class="text-xs mt-1">Profile</span>
+                </button>
+
+                <button onclick="showPage('support')" class="nav-item flex flex-col items-center py-1 px-2" data-page="support">
+                    <i class="fas fa-headset text-xl"></i>
+                    <span class="text-xs mt-1">Support</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="bg-white rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto mx-4">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold" id="modal-title">Add Product</h2>
+                    <button onclick="closeModal('product-modal')" class="p-1 hover:bg-gray-100 rounded">
+                        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <form id="product-form" class="space-y-4">
+                    <input type="hidden" id="edit-id">
+                    
+                    <!-- Image Upload Area -->
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Product Image</label>
+                        <div id="upload-area" class="upload-area" onclick="document.getElementById('file-input').click()">
+                            <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                            <div id="upload-placeholder">
+                                <svg class="icon-lg text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                                    <polyline points="21 15 16 10 5 21"/>
+                                </svg>
+                                <p class="text-sm text-gray-500">Click to upload image</p>
+                                <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 5MB</p>
+                            </div>
+                            <div id="upload-preview-container" class="hidden">
+                                <img id="upload-preview" class="upload-preview" src="" alt="Preview">
+                                <p class="text-xs text-gray-500 mt-2">Click to change image</p>
+                            </div>
+                        </div>
+                        <input type="hidden" id="prod-image" value="">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Product Name</label>
+                        <input type="text" id="prod-name" class="input-field w-full px-3 py-2 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Price (USD)</label>
+                        <input type="number" id="prod-price" class="input-field w-full px-3 py-2 rounded-lg" step="0.01" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Stock</label>
+                        <input type="number" id="prod-stock" class="input-field w-full px-3 py-2 rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Category</label>
+                        <select id="prod-cat" class="input-field w-full px-3 py-2 rounded-lg">
+                            <option value="electronics">Electronics</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="home">Home</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">Description</label>
+                        <textarea id="prod-desc" class="input-field w-full px-3 py-2 rounded-lg h-16"></textarea>
+                    </div>
+                    <button type="submit" class="w-full btn-primary py-2 rounded-lg font-medium">
+                        Save Product
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="bg-white rounded-xl w-full max-w-md mx-4">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Payment</h2>
+                    <button onclick="closeModal('payment-modal')" class="p-1 hover:bg-gray-100 rounded">
+                        <svg class="icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="text-center mb-4">
+                    <p class="text-gray-500 text-sm">Amount to pay</p>
+                    <p class="text-3xl font-bold">$<span id="pay-amount">0.00</span></p>
+                    <p class="text-sm text-gray-500" id="pay-item"></p>
+                </div>
+                <div class="space-y-2 mb-4">
+                    <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                        <input type="radio" name="crypto-type" value="btc" class="mr-2" checked>
+                        <svg class="w-5 h-5 mr-2" viewBox="0 0 32 32" fill="none">
+                            <circle cx="16" cy="16" r="16" fill="#F7931A"/>
+                            <path d="M22.5 14.094c.313-2.094-1.281-3.219-3.469-3.969l.688-2.813-1.688-.438-.656 2.75c-.438-.125-.906-.219-1.344-.344l.688-2.75-1.688-.438-.688 2.813c-.375-.094-.719-.188-1.063-.281v-.031l-2.344-.594-.438 1.813s1.281.281 1.25.313c.688.156.813.594.781.938l-.781 3.188c.031 0 .094.031.156.031l-.156-.031-1.094 4.406c-.094.219-.281.531-.719.406 0 .031-1.25-.313-1.25-.313l-.844 1.969 2.188.563c.406.094.813.219 1.188.313l-.688 2.844 1.688.438.688-2.844c.438.125.875.219 1.313.344l-.688 2.813 1.688.438.688-2.844c2.844.531 4.969.313 5.844-2.25.719-2.063-.031-3.25-1.531-4.031 1.094-.25 1.906-.969 2.125-2.438zm-3.813 5.344c-.5 2.063-3.969.938-5.094.656l.906-3.656c1.125.281 4.719.844 4.188 3zm.531-5.375c-.469 1.875-3.313.938-4.25.688l.813-3.313c.938.25 3.906.688 3.438 2.625z" fill="white"/>
+                        </svg>
+                        <span>Bitcoin (BTC)</span>
+                    </label>
+                    <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                        <input type="radio" name="crypto-type" value="usdt" class="mr-2">
+                        <svg class="w-5 h-5 mr-2" viewBox="0 0 32 32" fill="none">
+                            <circle cx="16" cy="16" r="16" fill="#26A17B"/>
+                            <path d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.935-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117" fill="white"/>
+                        </svg>
+                        <span>USDT (TRC20)</span>
+                    </label>
+                    <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:border-black">
+                        <input type="radio" name="crypto-type" value="eth" class="mr-2">
+                        <svg class="w-5 h-5 mr-2" viewBox="0 0 32 32" fill="none">
+                            <circle cx="16" cy="16" r="16" fill="#627EEA"/>
+                            <path d="M16.498 4v8.87l7.497 3.35-7.497-12.22zM16.498 4L9 16.22l7.498-3.35V4zM16.498 21.968v6.027L24 17.616l-7.502 4.352zM16.498 27.995v-6.028L9 17.616l7.498 10.38zM16.498 20.573l7.497-4.353-7.497-3.348v7.701zM9 16.22l7.498 4.353v-7.701L9 16.22z" fill="white"/>
+                        </svg>
+                        <span>Ethereum (ETH)</span>
+                    </label>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 mb-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Send to this address:</p>
+                        <p class="font-mono text-xs break-all" id="pay-address">bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</p>
+                    </div>
+                    <button onclick="copyAddress()" class="ml-2 p-2 hover:bg-gray-200 rounded-lg" title="Copy address">
+                        <i class="fas fa-copy text-gray-600"></i>
+                    </button>
+                </div>
+                <button onclick="confirmPayment()" class="w-full btn-primary py-2 rounded-lg font-medium">
+                    Made the Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal Amélioré -->
+    <div id="chat-modal" class="modal" style="align-items:flex-end">
+        <div class="bg-white rounded-t-xl w-full max-w-md h-[70vh] flex flex-col">
+            <div class="p-4 border-b flex items-center justify-between bg-gradient-to-r from-blue-500 to-blue-600">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg">
+                        <i class="fas fa-robot text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-white">AI Assistant</p>
+                        <p class="text-xs text-blue-100">Online · Powered by AI</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('chat-modal')" class="p-1 hover:bg-white/20 rounded-lg transition">
+                    <i class="fas fa-times text-white"></i>
+                </button>
+            </div>
+            
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                <div class="flex gap-2">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 max-w-[80%] shadow-sm border border-gray-100">
+                        <p class="text-sm text-gray-800">Hello! How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-3 border-t bg-white">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="chat-input" class="flex-1 px-4 py-3 rounded-full bg-gray-100 border-0 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendMsg()">
+                    <button onclick="sendMsg()" class="w-10 h-10 bg-blue-500 hover:bg-blue-600 rounded-full flex items-center justify-center transition-all transform hover:scale-110 shadow-md">
+                        <i class="fas fa-paper-plane text-white text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <span id="toast-msg">Success!</span>
+    </div>
+
+    <script>
+        // Ajouter cette fonction de vérification au début du script
+        function checkAuth() {
+            var user = getUser();
+            if (!user) {
+                // Rediriger vers login si pas connecté
+                window.location.href = 'shop.html';
+            }
+            return user;
+        }
+        
+        // Modifier la fonction getUser() pour inclure la vérification
+        function getUser() {
+            try {
+                var user = localStorage.getItem('currentUser');
+                return user ? JSON.parse(user) : null;
+            } catch(e) {
+                return null;
+            }
+        }
+        
+        // ============ DATA ============
+        function getData(key, def) {
+            try {
+                var data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : def;
+            } catch(e) {
+                return def;
+            }
+        }
+
+        function setData(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+        }
+
+        // ============ USER ============
+        function getUser() {
+            return getData('currentUser', null);
+        }
+
+        // ============ JOURNALISATION DES ACTIVITÉS ============
+        function logUserActivity(type, description) {
+            var user = getUser();
+            if (!user) return;
+            
+            // Récupérer les activités existantes
+            var activities = JSON.parse(localStorage.getItem('admin_activities') || '[]');
+            
+            // Ajouter la nouvelle activité
+            activities.unshift({
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                sellerId: user.id,
+                sellerName: user.storeName || user.fullName || 'Unknown',
+                type: type,
+                description: description,
+                timestamp: Date.now(),
+                read: false
+            });
+            
+            // Garder seulement les 200 dernières activités
+            if (activities.length > 200) activities.pop();
+            localStorage.setItem('admin_activities', JSON.stringify(activities));
+            
+            // Aussi ajouter aux activités générales
+            var generalActivities = JSON.parse(localStorage.getItem('activities') || '[]');
+            generalActivities.unshift({
+                id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+                sellerId: user.id,
+                sellerName: user.storeName || user.fullName || 'Unknown',
+                type: type,
+                description: description,
+                timestamp: Date.now()
+            });
+            if (generalActivities.length > 200) generalActivities.pop();
+            localStorage.setItem('activities', JSON.stringify(generalActivities));
+        }
+
+        // Remplacer la fonction updateUser() existante
+        function updateUser() {
+            var user = getUser();
+            if (user) {
+                var name = user.fullName || user.username || 'User';
+                var email = user.email || '';
+                var storeName = user.storeName || name;
+                
+                // Mettre à jour l'avatar avec l'initiale du store
+                if (document.getElementById('user-avatar')) {
+                    document.getElementById('user-avatar').textContent = storeName.charAt(0).toUpperCase();
+                }
+                
+                // Mettre à jour les informations principales
+                if (document.getElementById('user-name')) {
+                    document.getElementById('user-name').textContent = storeName;
+                }
+                if (document.getElementById('user-email')) {
+                    document.getElementById('user-email').textContent = email;
+                }
+                
+                // Mettre à jour les informations du profil
+                updateUserProfile();
+                updateUserProfilePicture();
+            } else {
+                // Rediriger vers login si pas d'utilisateur connecté
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        // ============ NAVIGATION ============
+        function showPage(id) {
+            var pages = document.querySelectorAll('.page');
+            for (var i = 0; i < pages.length; i++) {
+                pages[i].classList.remove('active');
+            }
+            var page = document.getElementById('page-' + id);
+            if (page) page.classList.add('active');
+
+            var navs = document.querySelectorAll('.nav-item');
+            for (var j = 0; j < navs.length; j++) {
+                navs[j].classList.remove('active');
+                if (navs[j].getAttribute('data-page') === id) {
+                    navs[j].classList.add('active');
+                }
+            }
+
+            if (id === 'products') renderProducts();
+            if (id === 'orders') renderOrders();
+            if (id === 'distribution') renderDistribution();
+            if (id === 'financial') renderFinancial();
+            if (id === 'settings') loadSettings();
+        }
+
+        // ============ FILE UPLOAD ============
+        function handleFileUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                toast('Please select an image file');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                toast('File size must be less than 5MB');
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var imageData = e.target.result;
+                document.getElementById('prod-image').value = imageData;
+                document.getElementById('upload-preview').src = imageData;
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                document.getElementById('upload-preview-container').classList.remove('hidden');
+                document.getElementById('upload-area').classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImageUpload() {
+            document.getElementById('prod-image').value = '';
+            document.getElementById('upload-preview').src = '';
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('upload-preview-container').classList.add('hidden');
+            document.getElementById('upload-area').classList.remove('has-image');
+            document.getElementById('file-input').value = '';
+        }
+
+        // ============ PRODUCTS ============
+        function getProducts() {
+            return getData('products', []);
+        }
+
+        function renderProducts() {
+            var products = getProducts();
+            var grid = document.getElementById('products-grid');
+            var empty = document.getElementById('no-products');
+
+            if (products.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            var html = '';
+            
+            for (var i = 0; i < products.length; i++) {
+                var p = products[i];
+                var imageUrl = p.image || 'https://via.placeholder.com/600x800?text=No+Image';
+                var category = p.category || 'other';
+                var categoryDisplay = category.charAt(0).toUpperCase() + category.slice(1);
+                
+                html += `
+                    <div class="product-item">
+                        <div class="product-image-container">
+                            <img src="${imageUrl}" 
+                                 alt="${p.name}" 
+                                 class="product-image"
+                                 onerror="this.src='https://via.placeholder.com/600x800?text=No+Image'">
+                            
+                            <span class="product-category-badge">
+                                <i class="fas fa-tag mr-1"></i>${categoryDisplay}
+                            </span>
+                            
+                            <div class="product-info-overlay">
+                                <h3 class="product-name">${p.name}</h3>
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="product-price">$${parseFloat(p.price).toFixed(2)}</span>
+                                    <span class="product-stock">
+                                        <i class="fas fa-boxes mr-1"></i>${p.stock || 0}
+                                    </span>
+                                </div>
+                                
+                                ${p.description ? `
+                                    <p class="product-description">${p.description}</p>
+                                ` : ''}
+                                
+                                <div class="product-actions">
+                                    <button onclick="editProd('${p.id}')" class="btn-edit-simple">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button onclick="delProd('${p.id}')" class="btn-delete-simple">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = html;
+        }
+
+        function editProd(id) {
+            var products = getProducts();
+            for (var i = 0; i < products.length; i++) {
+                if (products[i].id === id) {
+                    document.getElementById('edit-id').value = id;
+                    document.getElementById('prod-name').value = products[i].name;
+                    document.getElementById('prod-price').value = products[i].price;
+                    document.getElementById('prod-stock').value = products[i].stock;
+                    document.getElementById('prod-cat').value = products[i].category || 'other';
+                    document.getElementById('prod-desc').value = products[i].description || '';
+                    document.getElementById('prod-image').value = products[i].image || '';
+                    
+                    if (products[i].image) {
+                        document.getElementById('upload-preview').src = products[i].image;
+                        document.getElementById('upload-placeholder').classList.add('hidden');
+                        document.getElementById('upload-preview-container').classList.remove('hidden');
+                        document.getElementById('upload-area').classList.add('has-image');
+                    } else {
+                        clearImageUpload();
+                    }
+                    
+                    document.getElementById('modal-title').textContent = 'Edit Product';
+                    openModal('product-modal');
+                    break;
+                }
+            }
+        }
+
+        function delProd(id) {
+            if (confirm('Delete this product?')) {
+                var products = getProducts();
+                var deletedProduct = null;
+                var newProducts = [];
+                
+                for (var i = 0; i < products.length; i++) {
+                    if (products[i].id === id) {
+                        deletedProduct = products[i];
+                    } else {
+                        newProducts.push(products[i]);
+                    }
+                }
+                
+                setData('products', newProducts);
+                
+                if (deletedProduct) {
+                    logUserActivity('product_deleted', `Deleted product: ${deletedProduct.name}`);
+                }
+                
+                renderProducts();
+                updateDistributionCounts();
+                toast('Product deleted');
+            }
+        }
+
+        document.getElementById('product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var products = getProducts();
+            var editId = document.getElementById('edit-id').value;
+
+            var product = {
+                id: editId || Date.now().toString(),
+                name: document.getElementById('prod-name').value,
+                price: document.getElementById('prod-price').value,
+                stock: document.getElementById('prod-stock').value,
+                category: document.getElementById('prod-cat').value,
+                description: document.getElementById('prod-desc').value,
+                image: document.getElementById('prod-image').value,
+                createdAt: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            if (editId) {
+                for (var i = 0; i < products.length; i++) {
+                    if (products[i].id === editId) {
+                        products[i] = product;
+                        logUserActivity('product_updated', `Updated product: ${product.name} (Price: $${product.price}, Stock: ${product.stock})`);
+                        break;
+                    }
+                }
+            } else {
+                products.push(product);
+                logUserActivity('product_added', `Added new product: ${product.name} (Price: $${product.price}, Stock: ${product.stock})`);
+            }
+
+            setData('products', products);
+            closeModal('product-modal');
+            renderProducts();
+            renderDistribution();
+            updateDistributionCounts();
+            toast(editId ? 'Product updated' : 'Product added');
+
+            document.getElementById('product-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('modal-title').textContent = 'Add Product';
+            clearImageUpload();
+        });
+
+        // ============ DISTRIBUTION CENTER ============
+        function getDistributionProducts() {
+            var products = getProducts();
+            return products.filter(p => p.stock > 0);
+        }
+
+        function updateDistributionCounts() {
+            var products = getProducts();
+            var readyCount = 0;
+            var inDistributionCount = 0;
+            var distributedCount = 0;
+            
+            for (var i = 0; i < products.length; i++) {
+                var p = products[i];
+                var stock = parseInt(p.stock) || 0;
+                
+                if (p.status === 'pending' && stock > 0) {
+                    readyCount += stock;
+                } else if (p.status === 'in_transit') {
+                    inDistributionCount += stock;
+                } else if (p.status === 'delivered') {
+                    distributedCount += stock;
+                }
+            }
+            
+            document.getElementById('ready-count').textContent = readyCount;
+            document.getElementById('in-distribution-count').textContent = inDistributionCount;
+            document.getElementById('distributed-count').textContent = distributedCount;
+            
+            document.getElementById('pending-count').textContent = readyCount;
+            document.getElementById('transit-count').textContent = inDistributionCount;
+            document.getElementById('delivered-count').textContent = distributedCount;
+        }
+
+        function startDistribution(productId) {
+            var products = getProducts();
+            var productIndex = -1;
+            
+            for (var i = 0; i < products.length; i++) {
+                if (products[i].id === productId) {
+                    productIndex = i;
+                    break;
+                }
+            }
+            
+            if (productIndex !== -1) {
+                var product = products[productIndex];
+                product.status = 'in_transit';
+                setData('products', products);
+                
+                var orderId = 'ORD' + Date.now() + Math.random().toString(36).substr(2, 4).toUpperCase();
+                var totalAmount = parseFloat(product.price) * parseInt(product.stock);
+                var earnings = totalAmount * 0.25;
+                
+                var orders = getData('orders', []);
+                var order = {
+                    id: orderId,
+                    productId: product.id,
+                    productName: product.name,
+                    productImage: product.image || '',
+                    amount: totalAmount,
+                    earnings: earnings,
+                    status: 'in_transit',
+                    date: new Date().toISOString(),
+                    shippingAddress: 'Distribution Center',
+                    customerName: 'Bulk Distribution',
+                    quantity: product.stock
+                };
+                orders.unshift(order);
+                setData('orders', orders);
+                
+                var user = getUser();
+                if (user) {
+                    var sellerOrders = getData('orders_' + user.id, []);
+                    sellerOrders.unshift(order);
+                    setData('orders_' + user.id, sellerOrders);
+                }
+                
+                logUserActivity('distribution_started', `Started distribution for ${product.name} (${product.stock} units) - Order #${orderId}`);
+                
+                updateDistributionCounts();
+                renderDistribution();
+                renderOrders();
+                
+                toast(`Distribution started for ${product.name}`);
+            }
+        }
+
+        function completeDistribution(productId) {
+            var products = getProducts();
+            var productIndex = -1;
+            
+            for (var i = 0; i < products.length; i++) {
+                if (products[i].id === productId) {
+                    productIndex = i;
+                    break;
+                }
+            }
+            
+            if (productIndex !== -1) {
+                var product = products[productIndex];
+                product.status = 'delivered';
+                setData('products', products);
+                
+                var orders = getData('orders', []);
+                var completedOrder = null;
+                
+                for (var j = 0; j < orders.length; j++) {
+                    if (orders[j].productId === productId && orders[j].status === 'in_transit') {
+                        orders[j].status = 'delivered';
+                        completedOrder = orders[j];
+                        break;
+                    }
+                }
+                setData('orders', orders);
+                
+                var user = getUser();
+                if (user && completedOrder) {
+                    var sellerOrders = getData('orders_' + user.id, []);
+                    for (var k = 0; k < sellerOrders.length; k++) {
+                        if (sellerOrders[k].id === completedOrder.id) {
+                            sellerOrders[k].status = 'delivered';
+                            break;
+                        }
+                    }
+                    setData('orders_' + user.id, sellerOrders);
+                }
+                
+                logUserActivity('distribution_completed', `Completed distribution for ${product.name} - Order #${completedOrder ? completedOrder.id : 'unknown'}`);
+                
+                if (completedOrder) {
+                    var transactions = getData('transactions', []);
+                    transactions.unshift({
+                        id: Date.now().toString(),
+                        type: 'earnings',
+                        amount: completedOrder.earnings,
+                        description: `Earnings from ${product.name}`,
+                        date: new Date().toISOString()
+                    });
+                    setData('transactions', transactions);
+                    
+                    if (user) {
+                        var sellerTransactions = getData('transactions_' + user.id, []);
+                        sellerTransactions.unshift({
+                            id: Date.now().toString(),
+                            type: 'earnings',
+                            amount: completedOrder.earnings,
+                            description: `Earnings from ${product.name}`,
+                            date: new Date().toISOString()
+                        });
+                        setData('transactions_' + user.id, sellerTransactions);
+                    }
+                    
+                    logUserActivity('earnings_received', `Received $${completedOrder.earnings.toFixed(2)} from ${product.name} sale`);
+                }
+                
+                updateDistributionCounts();
+                renderDistribution();
+                renderOrders();
+                renderFinancial();
+                
+                toast(`Distribution completed for ${product.name}`);
+            }
+        }
+
+        function renderDistribution() {
+            var products = getDistributionProducts();
+            var container = document.getElementById('distribution-container');
+            var empty = document.getElementById('no-distribution');
+
+            if (!container) return;
+
+            if (products.length === 0) {
+                if (container) container.innerHTML = '';
+                if (empty) empty.classList.remove('hidden');
+                return;
+            }
+
+            if (empty) empty.classList.add('hidden');
+            var html = '';
+            
+            for (var i = 0; i < products.length; i++) {
+                var p = products[i];
+                var imageUrl = p.image || 'https://via.placeholder.com/200?text=No+Image';
+                var date = p.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'N/A';
+                
+                var statusBadge = '';
+                var actionButton = '';
+                
+                if (p.status === 'pending') {
+                    statusBadge = '<span class="badge badge-warning">Ready for Distribution</span>';
+                    actionButton = `<button onclick="startDistribution('${p.id}')" class="btn-pickup px-4 py-2 rounded-lg">
+                        <i class="fas fa-truck mr-2"></i>Start Distribution
+                    </button>`;
+                } else if (p.status === 'in_transit') {
+                    statusBadge = '<span class="badge badge-info">In Distribution</span>';
+                    actionButton = `<button onclick="completeDistribution('${p.id}')" class="btn-pickup-all px-4 py-2 rounded-lg">
+                        <i class="fas fa-check-circle mr-2"></i>Complete Distribution
+                    </button>`;
+                } else if (p.status === 'delivered') {
+                    statusBadge = '<span class="badge badge-success">Distributed</span>';
+                    actionButton = '<span class="text-green-600"><i class="fas fa-check-circle mr-1"></i>Completed</span>';
+                }
+                
+                html += `
+                    <div class="order-card" id="distribution-${p.id}">
+                        <div class="order-header">
+                            <div>
+                                <span class="order-id">Product ID: ${p.id.slice(-8)}</span>
+                                <span class="ml-3 text-sm text-gray-500">Added: ${date}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div class="order-content">
+                            <div class="order-image">
+                                <img src="${imageUrl}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/200?text=No+Image'">
+                            </div>
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Product Name</span>
+                                    <span class="detail-value font-semibold">${p.name}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Category</span>
+                                    <span class="detail-value">${p.category ? p.category.charAt(0).toUpperCase() + p.category.slice(1) : 'Other'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Price</span>
+                                    <span class="detail-value text-green-600 font-bold">$${parseFloat(p.price).toFixed(2)}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Available Stock</span>
+                                    <span class="detail-value font-semibold">${p.stock} units</span>
+                                </div>
+                                ${p.description ? `
+                                <div class="detail-item col-span-2">
+                                    <span class="detail-label">Description</span>
+                                    <span class="detail-value text-sm">${p.description}</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="price-info">
+                                <div class="price-item">
+                                    <span class="price-label">Total Value</span>
+                                    <span class="price-value payment">$${(parseFloat(p.price) * p.stock).toFixed(2)}</span>
+                                </div>
+                            </div>
+                            ${actionButton}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // ============ PROFIL UTILISATEUR AMÉLIORÉ ============
+        function openEditProfileModal() {
+            var user = getUser();
+            if (!user) return;
+            
+            var modalHtml = `
+                <div id="edit-profile-modal" class="modal active">
+                    <div class="bg-white rounded-xl w-full max-w-md mx-4">
+                        <div class="p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-xl font-bold">Edit Profile</h2>
+                                <button onclick="document.getElementById('edit-profile-modal').remove()" class="p-1 hover:bg-gray-100 rounded">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="edit-profile-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">Full Name</label>
+                                    <input type="text" id="edit-fullname" class="input-field w-full px-3 py-2 rounded-lg" value="${user.fullName || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">Store Name</label>
+                                    <input type="text" id="edit-storename" class="input-field w-full px-3 py-2 rounded-lg" value="${user.storeName || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">Phone</label>
+                                    <input type="text" id="edit-phone" class="input-field w-full px-3 py-2 rounded-lg" value="${user.phone || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">Store Address</label>
+                                    <input type="text" id="edit-address" class="input-field w-full px-3 py-2 rounded-lg" value="${user.storeAddress || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">Country</label>
+                                    <input type="text" id="edit-country" class="input-field w-full px-3 py-2 rounded-lg" value="${user.country || ''}">
+                                </div>
+                                <button type="submit" class="w-full btn-primary py-2 rounded-lg font-medium">
+                                    Save Changes
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            var modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHtml;
+            document.body.appendChild(modalContainer);
+            
+            document.getElementById('edit-profile-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var oldData = {...user};
+                user.fullName = document.getElementById('edit-fullname').value;
+                user.storeName = document.getElementById('edit-storename').value;
+                user.phone = document.getElementById('edit-phone').value;
+                user.storeAddress = document.getElementById('edit-address').value;
+                user.country = document.getElementById('edit-country').value;
+                
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                var changes = [];
+                if (oldData.fullName !== user.fullName) changes.push(`Name changed`);
+                if (oldData.storeName !== user.storeName) changes.push(`Store name changed`);
+                if (oldData.phone !== user.phone) changes.push(`Phone updated`);
+                
+                if (changes.length > 0) {
+                    logUserActivity('profile_updated', `Updated profile: ${changes.join(', ')}`);
+                }
+                
+                updateUserProfile();
+                document.getElementById('edit-profile-modal').remove();
+                toast('Profile updated successfully');
+            });
+        }
+
+        function updateUserProfile() {
+            var user = getUser();
+            if (user) {
+                document.getElementById('profile-name').textContent = user.fullName || '-';
+                document.getElementById('profile-email').textContent = user.email || '-';
+                document.getElementById('profile-phone').textContent = user.phone || '-';
+                
+                if (document.getElementById('profile-store')) {
+                    document.getElementById('profile-store').textContent = user.storeName || '-';
+                }
+                if (document.getElementById('profile-address')) {
+                    document.getElementById('profile-address').textContent = user.storeAddress || '-';
+                }
+                if (document.getElementById('profile-country')) {
+                    document.getElementById('profile-country').textContent = user.country || '-';
+                }
+                
+                document.getElementById('user-name').textContent = user.storeName || user.fullName || 'User';
+                document.getElementById('user-email').textContent = user.email || '';
+                document.getElementById('user-avatar').textContent = (user.storeName || 'U').charAt(0).toUpperCase();
+            }
+        }
+
+        // ============ PHOTO DE PROFIL ============
+        function openProfilePictureModal() {
+            var user = getUser();
+            if (!user) return;
+            
+            var modalHtml = `
+                <div id="profile-picture-modal" class="modal active">
+                    <div class="bg-white rounded-xl w-full max-w-md mx-4">
+                        <div class="p-5">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-xl font-bold">Change Profile Picture</h2>
+                                <button onclick="closeProfilePictureModal()" class="p-1 hover:bg-gray-100 rounded">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="flex justify-center mb-4">
+                                <div class="relative">
+                                    <img id="profile-picture-preview" src="${user.logo || 'https://via.placeholder.com/100'}" 
+                                         class="w-32 h-32 rounded-full object-cover border-4 border-gray-200">
+                                    <div class="absolute bottom-0 right-0 bg-green-500 w-4 h-4 rounded-full border-2 border-white"></div>
+                                </div>
+                            </div>
+                            
+                            <div id="profile-upload-area" class="upload-area mb-4 text-center p-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 transition-all" onclick="document.getElementById('profile-file-input').click()">
+                                <input type="file" id="profile-file-input" accept="image/*" class="hidden" onchange="handleProfilePictureUpload(event)">
+                                <div id="profile-upload-placeholder">
+                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                    <p class="text-sm text-gray-500">Click to upload new image</p>
+                                    <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 5MB</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-2 mt-4">
+                                <button onclick="saveProfilePicture()" class="flex-1 bg-black text-white py-2 rounded-lg font-medium hover:bg-gray-800 transition-all">
+                                    Save Changes
+                                </button>
+                                <button onclick="removeProfilePicture()" class="flex-1 border border-red-300 text-red-600 py-2 rounded-lg font-medium hover:bg-red-50 transition-all">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            var modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHtml;
+            document.body.appendChild(modalContainer);
+        }
+
+        function closeProfilePictureModal() {
+            var modal = document.getElementById('profile-picture-modal');
+            if (modal) {
+                modal.remove();
+            }
+            localStorage.removeItem('temp_profile_picture');
+        }
+
+        function handleProfilePictureUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                toast('Please select an image file');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                toast('File size must be less than 5MB');
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var imageData = e.target.result;
+                
+                var preview = document.getElementById('profile-picture-preview');
+                if (preview) {
+                    preview.src = imageData;
+                }
+                
+                localStorage.setItem('temp_profile_picture', imageData);
+                
+                var uploadArea = document.getElementById('profile-upload-area');
+                if (uploadArea) {
+                    uploadArea.innerHTML = `
+                        <div class="text-center">
+                            <i class="fas fa-check-circle text-green-500 text-4xl mb-2"></i>
+                            <p class="text-sm text-green-600">Image selected!</p>
+                            <p class="text-xs text-gray-400 mt-1">Click to change</p>
+                        </div>
+                    `;
+                    uploadArea.classList.add('border-green-500', 'bg-green-50');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveProfilePicture() {
+            var tempImage = localStorage.getItem('temp_profile_picture');
+            var user = getUser();
+            
+            if (!user) return;
+            
+            if (tempImage) {
+                user.logo = tempImage;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                localStorage.removeItem('temp_profile_picture');
+                
+                updateUserProfilePicture();
+                
+                logUserActivity('profile_picture_updated', 'Updated profile picture');
+                
+                toast('Profile picture updated successfully');
+            } else {
+                toast('No image selected');
+                return;
+            }
+            
+            closeProfilePictureModal();
+        }
+
+        function removeProfilePicture() {
+            var user = getUser();
+            if (!user) return;
+            
+            if (confirm('Remove your profile picture?')) {
+                delete user.logo;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                localStorage.removeItem('temp_profile_picture');
+                
+                updateUserProfilePicture();
+                
+                logUserActivity('profile_picture_removed', 'Removed profile picture');
+                
+                toast('Profile picture removed');
+                closeProfilePictureModal();
+            }
+        }
+
+        function updateUserProfilePicture() {
+            var user = getUser();
+            
+            var avatarContainer = document.getElementById('profile-avatar-container');
+            var userAvatar = document.getElementById('user-avatar');
+            
+            if (user && user.logo) {
+                if (avatarContainer) {
+                    avatarContainer.innerHTML = `<img src="${user.logo}" alt="Profile" class="w-full h-full rounded-full object-cover">`;
+                }
+                if (userAvatar) {
+                    userAvatar.style.display = 'none';
+                }
+            } else {
+                var initial = (user?.storeName || user?.fullName || 'U').charAt(0).toUpperCase();
+                if (avatarContainer) {
+                    avatarContainer.innerHTML = `<span class="text-white text-3xl font-bold">${initial}</span>`;
+                }
+                if (userAvatar) {
+                    userAvatar.style.display = 'inline';
+                    userAvatar.textContent = initial;
+                }
+            }
+        }
+
+        // ============ PAIEMENT AVEC BOUTON COPIE ============
+        function copyAddress() {
+            var address = document.getElementById('pay-address').textContent;
+            navigator.clipboard.writeText(address).then(() => {
+                toast('Address copied to clipboard');
+            });
+        }
+
+        function buyVIP(amount, level) {
+            openPayment(amount, level);
+            logUserActivity('vip_purchase', `Purchased ${level} for $${amount}`);
+        }
+
+        // ============ ORDERS ============
+        function getOrders() {
+            var orders = getData('orders', []);
+            if (orders.length === 0) {
+                orders = [
+                    {
+                        id: '2026021750210776521005',
+                        productId: '1',
+                        productName: 'Premium Wireless Headphones',
+                        productImage: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+                        amount: 174.99,
+                        earnings: 43.75,
+                        status: 'pending',
+                        date: '2026-02-17T11:25:33',
+                        shippingAddress: '123 Main St, Los Angeles, CA 90001, USA',
+                        phoneNumber: '+1 234-567-8901',
+                        customerName: 'John Doe'
+                    },
+                    {
+                        id: '2026021745210776521006',
+                        productId: '2',
+                        productName: 'Smart Watch Series 5',
+                        productImage: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400',
+                        amount: 299.99,
+                        earnings: 74.99,
+                        status: 'in_transit',
+                        date: '2026-02-17T09:15:22',
+                        shippingAddress: '456 Oak Ave, New York, NY 10001, USA',
+                        phoneNumber: '+1 345-678-9012',
+                        customerName: 'Jane Smith'
+                    }
+                ];
+                setData('orders', orders);
+            }
+            return orders;
+        }
+
+        function renderOrders() {
+            var orders = getOrders();
+            var container = document.getElementById('orders-container');
+            var empty = document.getElementById('no-orders');
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                if (empty) empty.classList.remove('hidden');
+                return;
+            }
+
+            if (empty) empty.classList.add('hidden');
+            var html = '';
+            
+            for (var i = 0; i < orders.length; i++) {
+                var o = orders[i];
+                var date = new Date(o.date).toLocaleString();
+                
+                html += `
+                    <div class="order-card" id="order-${o.id}">
+                        <div class="order-header">
+                            <div>
+                                <span class="order-id">Order Number: ${o.id}</span>
+                                <button class="copy-btn" onclick="copyOrderId('${o.id}')">
+                                    <i class="fas fa-copy mr-1"></i>Copy
+                                </button>
+                            </div>
+                            <span class="badge ${o.status === 'pending' ? 'badge-warning' : o.status === 'in_transit' ? 'badge-info' : 'badge-success'}">${o.status.replace('_', ' ')}</span>
+                        </div>
+                        <div class="order-content">
+                            <div class="order-image">
+                                <img src="${o.productImage || 'https://via.placeholder.com/200'}" alt="${o.productName}">
+                            </div>
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Customer</span>
+                                    <span class="detail-value">${o.customerName || 'N/A'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Shipping Address</span>
+                                    <span class="detail-value">${o.shippingAddress}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Phone Number</span>
+                                    <span class="detail-value">${o.phoneNumber}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Order Time</span>
+                                    <span class="detail-value">${date}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="price-info">
+                                <div class="price-item">
+                                    <span class="price-label">Earnings</span>
+                                    <span class="price-value earnings">$${o.earnings.toFixed(2)}</span>
+                                </div>
+                                <div class="price-item">
+                                    <span class="price-label">Payment</span>
+                                    <span class="price-value payment">$${o.amount.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            ${o.status === 'pending' ? `
+                                <button onclick="pickupOrder('${o.id}')" class="btn-pickup px-4 py-2 rounded-lg">
+                                    <i class="fas fa-truck mr-2"></i>Pickup
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function copyOrderId(orderId) {
+            navigator.clipboard.writeText(orderId).then(() => {
+                toast('Order ID copied to clipboard!');
+            });
+        }
+
+        function pickupOrder(orderId) {
+            var orders = getOrders();
+            var orderIndex = orders.findIndex(o => o.id === orderId);
+            
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = 'in_transit';
+                setData('orders', orders);
+                renderOrders();
+                toast(`Order ${orderId} marked for pickup!`);
+            }
+        }
+
+        function pickupAllOrders() {
+            var orders = getOrders();
+            var pendingOrders = orders.filter(o => o.status === 'pending');
+            
+            if (pendingOrders.length === 0) {
+                toast('No pending orders to pickup');
+                return;
+            }
+            
+            if (confirm(`Pickup all ${pendingOrders.length} pending orders?`)) {
+                var updated = orders.map(o => {
+                    if (o.status === 'pending') {
+                        o.status = 'in_transit';
+                    }
+                    return o;
+                });
+                setData('orders', updated);
+                renderOrders();
+                toast(`Picked up ${pendingOrders.length} orders!`);
+            }
+        }
+
+        // ============ FINANCIAL ============
+        function renderFinancial() {
+            var transactions = getData('transactions', []);
+            var balance = 0, deposits = 0, withdrawals = 0;
+
+            for (var i = 0; i < transactions.length; i++) {
+                var t = transactions[i];
+                if (t.type === 'deposit') {
+                    deposits += parseFloat(t.amount);
+                    balance += parseFloat(t.amount);
+                } else if (t.type === 'earnings') {
+                    balance += parseFloat(t.amount);
+                } else {
+                    withdrawals += parseFloat(t.amount);
+                    balance -= parseFloat(t.amount);
+                }
+            }
+
+            document.getElementById('fin-balance').textContent = balance.toFixed(2);
+            document.getElementById('fin-deposits').textContent = deposits.toFixed(2);
+            document.getElementById('fin-withdrawals').textContent = withdrawals.toFixed(2);
+
+            var list = document.getElementById('transaction-list');
+            if (transactions.length === 0) {
+                list.innerHTML = '<div class="text-center py-8 text-gray-500">No transactions yet</div>';
+                return;
+            }
+
+            var html = '';
+            for (var j = 0; j < transactions.length; j++) {
+                var tx = transactions[j];
+                var isDep = tx.type === 'deposit' || tx.type === 'earnings';
+                var sign = isDep ? '+' : '-';
+                var color = isDep ? 'text-green-600' : 'text-red-600';
+                
+                html += '<div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg mb-2">' +
+                    '<div class="flex items-center gap-3">' +
+                    '<div class="w-8 h-8 rounded-full flex items-center justify-center ' + (isDep ? 'bg-green-100' : 'bg-red-100') + '">' +
+                    '<svg class="icon-sm ' + (isDep ? 'text-green-600' : 'text-red-600') + '" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">' +
+                    '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="' + (isDep ? '19 12 12 19 5 12' : '5 12 12 5 19 12') + '"/>' +
+                    '</svg></div>' +
+                    '<div><p class="font-medium text-sm">' + tx.description + '</p>' +
+                    '<p class="text-xs text-gray-500">' + new Date(tx.date).toLocaleDateString() + '</p></div></div>' +
+                    '<p class="font-semibold ' + color + '">' + sign + '$' + parseFloat(tx.amount).toFixed(2) + '</p></div>';
+            }
+            list.innerHTML = html;
+        }
+
+        // ============ SETTINGS ============
+        function loadSettings() {
+            var settings = getData('settings', {});
+            document.getElementById('store-name').value = settings.storeName || '';
+            document.getElementById('store-desc').value = settings.storeDesc || '';
+            document.getElementById('usdt-addr').value = settings.usdtAddr || '';
+            document.getElementById('btc-addr').value = settings.btcAddr || '';
+            document.getElementById('eth-addr').value = settings.ethAddr || '';
+        }
+
+        function saveSettings() {
+            var settings = getData('settings', {});
+            settings.storeName = document.getElementById('store-name').value;
+            settings.storeDesc = document.getElementById('store-desc').value;
+            setData('settings', settings);
+            toast('Settings saved');
+        }
+
+        function saveAddresses() {
+            var settings = getData('settings', {});
+            settings.usdtAddr = document.getElementById('usdt-addr').value;
+            settings.btcAddr = document.getElementById('btc-addr').value;
+            settings.ethAddr = document.getElementById('eth-addr').value;
+            setData('settings', settings);
+            toast('Addresses saved');
+        }
+
+        // ============ REFUNDS ============
+        function submitRefund() {
+            var id = document.getElementById('refund-id').value;
+            var reason = document.getElementById('refund-reason').value;
+            if (!id || !reason) {
+                toast('Please fill all fields');
+                return;
+            }
+
+            var refunds = getData('refunds', []);
+            refunds.push({
+                id: Date.now().toString(),
+                orderId: id,
+                reason: reason,
+                status: 'pending',
+                date: new Date().toISOString()
+            });
+            setData('refunds', refunds);
+            document.getElementById('refund-id').value = '';
+            document.getElementById('refund-reason').value = '';
+            toast('Refund request submitted');
+        }
+
+        // ============ PAYMENT ============
+        function openPayment(amount, item) {
+            document.getElementById('pay-amount').textContent = parseFloat(amount).toFixed(2);
+            document.getElementById('pay-item').textContent = item;
+            
+            var settings = JSON.parse(localStorage.getItem('settings') || '{}');
+            var addresses = {
+                btc: settings.btcAddr || 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+                usdt: settings.usdtAddr || 'TXmWa7Z5QJc7Qq5Qq5Qq5Qq5Qq5Qq5Qq5',
+                eth: settings.ethAddr || '0x742d35Cc6634C0532925a3b844Bc454e4438f44e'
+            };
+            
+            var cryptoRadios = document.getElementsByName('crypto-type');
+            for (var i = 0; i < cryptoRadios.length; i++) {
+                cryptoRadios[i].addEventListener('change', function() {
+                    var selected = document.querySelector('input[name="crypto-type"]:checked').value;
+                    document.getElementById('pay-address').textContent = addresses[selected];
+                });
+            }
+            
+            openModal('payment-modal');
+        }
+
+        function confirmPayment() {
+            var amount = document.getElementById('pay-amount').textContent;
+            var item = document.getElementById('pay-item').textContent;
+            var address = document.getElementById('pay-address').textContent;
+            var crypto = document.querySelector('input[name="crypto-type"]:checked').value.toUpperCase();
+
+            var transactions = getData('transactions', []);
+            var transaction = {
+                id: Date.now().toString(),
+                type: 'deposit',
+                amount: amount,
+                description: `${item} (${crypto})`,
+                address: address,
+                date: new Date().toISOString(),
+                status: 'completed'
+            };
+            
+            transactions.unshift(transaction);
+            setData('transactions', transactions);
+
+            var user = getUser();
+            if (user) {
+                var sellerTransactions = getData('transactions_' + user.id, []);
+                sellerTransactions.unshift(transaction);
+                setData('transactions_' + user.id, sellerTransactions);
+            }
+
+            logUserActivity('payment', `Made payment of $${amount} for ${item} via ${crypto}`);
+
+            closeModal('payment-modal');
+            toast('Payment confirmed! Transaction completed');
+
+            document.getElementById('stat-sales').textContent = amount;
+            document.getElementById('stat-profit').textContent = (parseFloat(amount) * 0.1).toFixed(2);
+            document.getElementById('stat-orders').textContent = parseInt(document.getElementById('stat-orders').textContent || '0') + 1;
+        }
+
+        function processDeposit() {
+            var amount = document.getElementById('deposit-amount').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                toast('Please enter a valid amount');
+                return;
+            }
+            openPayment(amount, 'Deposit');
+        }
+
+        // ============ PASSWORD VISIBILITY TOGGLE ============
+        function togglePasswordVisibility(inputId, iconId) {
+            var input = document.getElementById(inputId);
+            var icon = document.getElementById(iconId);
+            
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // ============ PASSWORD STRENGTH INDICATOR ============
+        function checkPasswordStrength(password) {
+            var strength = 0;
+            var feedback = [];
+            
+            if (password.length >= 8) strength += 25;
+            else feedback.push("At least 8 characters");
+            
+            if (password.match(/[a-z]+/)) strength += 25;
+            else feedback.push("Lowercase letter");
+            
+            if (password.match(/[A-Z]+/)) strength += 25;
+            else feedback.push("Uppercase letter");
+            
+            if (password.match(/[0-9]+/)) strength += 25;
+            else feedback.push("Number");
+            
+            return { score: strength, feedback: feedback };
+        }
+
+        function updatePasswordStrength(inputId, indicatorId, feedbackId) {
+            var password = document.getElementById(inputId).value;
+            var result = checkPasswordStrength(password);
+            var indicator = document.getElementById(indicatorId);
+            var feedback = document.getElementById(feedbackId);
+            
+            var bars = indicator.querySelectorAll('.strength-bar');
+            var color = '#ff4444';
+            
+            if (result.score >= 75) color = '#00C851';
+            else if (result.score >= 50) color = '#ffbb33';
+            else if (result.score >= 25) color = '#ff4444';
+            
+            for (var i = 0; i < bars.length; i++) {
+                if (i < result.score / 25) {
+                    bars[i].style.backgroundColor = color;
+                    bars[i].style.opacity = '1';
+                } else {
+                    bars[i].style.backgroundColor = '#e0e0e0';
+                    bars[i].style.opacity = '0.3';
+                }
+            }
+            
+            if (password.length === 0) {
+                feedback.innerHTML = '';
+            } else if (result.score < 100) {
+                feedback.innerHTML = 'Missing: ' + result.feedback.join(', ');
+                feedback.style.color = '#ff4444';
+            } else {
+                feedback.innerHTML = '✓ Strong password';
+                feedback.style.color = '#00C851';
+            }
+        }
+
+        // ============ CHAT ============
+        var responses = {
+            'problem': 'What is your problem?',
+            'help': 'I can help with products, orders, payments, and refunds.How else can I help you?.',
+            'product': 'Go to Products page to add or manage your products.',
+            'payment': 'We accept BTC, USDT (TRC20), and ETH.',
+            'withdraw': 'Go to Profile and click Withdraw to request a withdrawal.',
+            'order': 'Check the Orders page for all your order history.',
+            'refund': 'Go to Profile > Refunds to submit a refund request.',
+            'vip': 'VIP members get priority support and express delivery.',
+            'contact': 'Yes.If you have any other problems, please do not hesitate to contact our customer service manager via <a href="https://t.me/username" target="_blank" class="text-blue-500 underline">Telegram</a> or <a href="https://wa.me/1234567890" target="_blank" class="text-green-500 underline">WhatsApp</a>.',
+            'default': 'Thanks for your message.'
+        };
+
+        function sendMsg() {
+            var input = document.getElementById('chat-input');
+            var msg = input.value.trim();
+            if (!msg) return;
+
+            var container = document.getElementById('chat-messages');
+
+            container.innerHTML += '<div class="flex gap-2 justify-end">' +
+                '<div class="bg-blue-600 text-white rounded-lg p-2 max-w-[80%]">' +
+                '<p class="text-sm">' + msg + '</p></div></div>';
+
+            input.value = '';
+
+            setTimeout(function() {
+                var lower = msg.toLowerCase();
+                var response = responses.default;
+                for (var key in responses) {
+                    if (lower.indexOf(key) !== -1) {
+                        response = responses[key];
+                        break;
+                    }
+                }
+
+                container.innerHTML += '<div class="flex gap-2">' +
+                    '<div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-md">' +
+                    '<i class="fas fa-robot text-white text-sm"></i>' +
+                    '</div>' +
+                    '<div class="bg-white rounded-lg p-3 max-w-[80%] shadow-sm border border-gray-100">' +
+                    '<p class="text-sm text-gray-800">' + response + '</p></div></div>';
+
+                container.scrollTop = container.scrollHeight;
+            }, 800);
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // ============ PROMO MODAL ============
+        function closePromoModal() {
+            document.getElementById('promo-modal').classList.remove('active');
+        }
+
+        // ============ MODALS ============
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            if (id === 'product-modal') {
+                document.getElementById('product-form').reset();
+                document.getElementById('edit-id').value = '';
+                document.getElementById('modal-title').textContent = 'Add Product';
+                clearImageUpload();
+            }
+        }
+
+        // ============ TOAST ============
+        function toast(msg) {
+            var el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.add('show');
+            setTimeout(function() {
+                el.classList.remove('show');
+            }, 2500);
+        }
+
+        // ============ CHART ============
+        function updateChart() {
+            toast('Chart updated');
+        }
+
+        // ============ INIT ============
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUser();
+            renderProducts();
+            renderOrders();
+            renderDistribution();
+            updateDistributionCounts();
+            
+            setTimeout(function() {
+                document.getElementById('promo-modal').classList.add('active');
+            }, 1000);
+            
+            setInterval(updateDistributionCounts, 30000);
+        });
+    </script>
+</body>
+</html>
